@@ -122,6 +122,7 @@ td.num, th.num {
   display: table-cell;
   text-align: right;
   direction: rtl;
+  white-space: nowrap;
 }
 
 .num-ltr {
@@ -1391,12 +1392,28 @@ table.data-table tbody tr:hover {
   background: #e9e3d8;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  padding: 24px;
+  padding: 20px 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 680px;
+  min-height: 620px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
+}
+
+.paper-scale-viewport {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  display: flex;
+  justify-content: center;
+  padding-bottom: 12px;
+}
+
+.paper-scale-box {
+  position: relative;
+  flex-shrink: 0;
 }
 
 .paper-sheet {
@@ -1406,10 +1423,9 @@ table.data-table tbody tr:hover {
   padding: 34px 38px;
   width: 794px; /* A4 portrait at ~96dpi */
   min-height: 1020px;
-  max-width: 100%;
   border-radius: 3px;
   position: relative;
-  transform-origin: top center;
+  transform-origin: top right;
   transition: width 200ms ease, padding 200ms ease;
 }
 
@@ -1438,8 +1454,8 @@ table.data-table tbody tr:hover {
 }
 
 .color-swatch {
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   border: 2px solid transparent;
   cursor: pointer;
@@ -1593,7 +1609,20 @@ table.data-table tbody tr:hover {
     display: flex;
   }
   .global-search {
-    width: 180px;
+    width: auto;
+    flex: 1;
+    min-width: 120px;
+  }
+  .topbar-right {
+    flex: 1;
+    min-width: 0;
+  }
+  .preview-stage {
+    padding: 12px 8px;
+    min-height: 460px;
+  }
+  .paper-scale-viewport {
+    justify-content: flex-start;
   }
   .topbar {
     padding: 0 12px;

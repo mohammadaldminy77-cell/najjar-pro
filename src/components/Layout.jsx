@@ -219,7 +219,7 @@ export function Layout({ children }) {
               <Search />
               <input
                 type="text"
-                placeholder="بحث ذكي: عميل، فاتورة، صنف، مشروع..."
+                placeholder="بحث: عميل، فاتورة، صنف..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onFocus={() => setSearchFocused(true)}

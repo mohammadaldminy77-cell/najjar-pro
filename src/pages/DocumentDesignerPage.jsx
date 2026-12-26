@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Printer, ArrowUp, ArrowDown, RotateCcw, Copy, Upload, ZoomIn, ZoomOut } from 'lucide-react';
 import { useApp } from '../store/AppContext';
 import { DocumentPaper } from '../components/DocumentPaper';
@@ -14,11 +14,33 @@ import { formatMoney, formatDate, fileToDataUrl, todayISO } from '../utils/forma
 export function DocumentDesignerPage() {
   const { data, computed, mutate, designerTarget, setDesignerTarget, notify } = useApp();
   const [ctrlTab, setCtrlTab] = useState('brand');
-  const [zoom, setZoom] = useState(0.92);
+  const [zoom, setZoom] = useState(() => (typeof window !== 'undefined' && window.innerWidth < 640 ? 0.42 : 0.9));
 
   const docType = designerTarget.docType || 'sales_invoice';
   const recordId = designerTarget.recordId;
   const template = data?.documentTemplates?.[docType] || createDefaultTemplate(docType, data?.company);
+
+  const paperWidth =
+    template.paperSize === 'thermal'
+      ? 320
+      : template.orientation === 'landscape'
+        ? 1050
+        : template.paperSize === 'a5'
+          ? 560
+          : 794;
+
+  useEffect(() => {
+    const computeFit = () => {
+      if (window.innerWidth < 640) {
+        const available = window.innerWidth - 48;
+        const fit = Math.min(1, Math.max(0.32, available / paperWidth));
+        setZoom(Number(fit.toFixed(2)));
+      }
+    };
+    computeFit();
+    window.addEventListener('resize', computeFit);
+    return () => window.removeEventListener('resize', computeFit);
+  }, [paperWidth]);
 
   const updateTemplate = (patch) => {
     mutate((prev) => ({
@@ -550,9 +572,9 @@ export function DocumentDesignerPage() {
                       <input type="checkbox" checked={template.sectionVisibility[key] !== false} onChange={() => toggleSection(key)} />
                       <span>{SECTION_LABELS[key] || key}</span>
                     </label>
-                    <div style={{ display: 'flex', gap: 2 }}>
-                      <button type="button" className="btn-icon" style={{ width: 26, height: 26 }} onClick={() => moveSection(idx, -1)} disabled={idx === 0}><ArrowUp size={13} /></button>
-                      <button type="button" className="btn-icon" style={{ width: 26, height: 26 }} onClick={() => moveSection(idx, 1)} disabled={idx === template.sectionOrder.length - 1}><ArrowDown size={13} /></button>
+                    <div style={{ display: 'flex', gap: 4 }}>
+                      <button type="button" className="btn-icon" style={{ width: 34, height: 34, border: '1px solid var(--border-color)' }} onClick={() => moveSection(idx, -1)} disabled={idx === 0}><ArrowUp size={15} /></button>
+                      <button type="button" className="btn-icon" style={{ width: 34, height: 34, border: '1px solid var(--border-color)' }} onClick={() => moveSection(idx, 1)} disabled={idx === template.sectionOrder.length - 1}><ArrowDown size={15} /></button>
                     </div>
                   </div>
                 ))}
@@ -590,18 +612,28 @@ export function DocumentDesignerPage() {
 
         {/* Live Paper Preview Stage */}
         <div className="preview-stage">
-          <div className="no-print" style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14, background: 'rgba(255,255,255,0.88)', padding: '6px 14px', borderRadius: 99, border: '1px solid var(--border-color)' }}>
-            <button type="button" className="btn-icon" style={{ width: 28, height: 28 }} onClick={() => setZoom((z) => Math.max(0.55, Number((z - 0.08).toFixed(2))))}><ZoomOut size={15} /></button>
+          <div className="no-print" style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14, background: 'rgba(255,255,255,0.92)', padding: '5px 12px', borderRadius: 99, border: '1px solid var(--border-color)' }}>
+            <button type="button" className="btn-icon" style={{ width: 34, height: 34 }} onClick={() => setZoom((z) => Math.max(0.32, Number((z - 0.08).toFixed(2))))}><ZoomOut size={16} /></button>
             <span className="num" style={{ fontWeight: 700, fontSize: '0.84rem', minWidth: 44, textAlign: 'center' }}>{Math.round(zoom * 100)}%</span>
-            <button type="button" className="btn-icon" style={{ width: 28, height: 28 }} onClick={() => setZoom((z) => Math.min(1.2, Number((z + 0.08).toFixed(2))))}><ZoomIn size={15} /></button>
+            <button type="button" className="btn-icon" style={{ width: 34, height: 34 }} onClick={() => setZoom((z) => Math.min(1.2, Number((z + 0.08).toFixed(2))))}><ZoomIn size={16} /></button>
           </div>
-          <DocumentPaper
-            template={template}
-            company={data.company}
-            docData={docData}
-            currencies={data.currencies}
-            zoom={zoom}
-          />
+          <div className="paper-scale-viewport">
+            <div
+              className="paper-scale-box"
+              style={{
+                width: `${paperWidth * zoom}px`,
+                minHeight: `${(template.paperSize === 'thermal' ? 420 : template.orientation === 'landscape' ? 740 : template.paperSize === 'a5' ? 780 : 1040) * zoom}px`,
+              }}
+            >
+              <DocumentPaper
+                template={template}
+                company={data.company}
+                docData={docData}
+                currencies={data.currencies}
+                zoom={zoom}
+              />
+            </div>
+          </div>
         </div>
       </div>
     </div>
