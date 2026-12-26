@@ -1,0 +1,28 @@
+{
+  "name": "نجّار برو — إدارة ورش النجارة ومصانع الأثاث",
+  "short_name": "نجّار برو",
+  "description": "نظام محاسبي وإداري وتشغيلي متكامل لورش النجارة ومصانع الأثاث والديكور يعمل دون إنترنت مع مزامنة سحابية.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F6F3EE",
+  "theme_color": "#3E2723",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
